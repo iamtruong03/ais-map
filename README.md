@@ -8,7 +8,7 @@ Windows-first foundation for AIS Mobile Automation Platform.
 - Device Gateway abstraction
 - Device listing, details, action execution
 - Task creation/status/history
-- UI automation on physical iPhones is not supported yet (actions return HTTP 501)
+- Screenshot and app launch/terminate on physical iPhones over a pymobiledevice3 tunnel; touch/keyboard input is not supported on Windows (HTTP 501)
 - In-memory storage for the first PoC
 
 ## Requirements
@@ -111,7 +111,14 @@ Invoke-RestMethod "http://127.0.0.1:8000/api/v1/tasks/$($result.task_id)"
 5. Repeat for each phone, then connect all three through the hub.
 6. Record each device model, iOS version and whether Windows detects it.
 
-The `ios_windows` adapter discovers USB-connected iPhones through Apple's usbmux service (Apple Mobile Device Service) using `pymobiledevice3`. A trusted phone is listed as `online` with its name, model and iOS version; an untrusted or locked phone is listed as `untrusted`. Physical devices report `automation_ready: false` with a `readiness_detail` explaining why (for example, Developer Mode is off), and actions return HTTP 501. USB detection does not prove screenshot capability or UI automation support.
+The `ios_windows` adapter discovers USB-connected iPhones through Apple's usbmux service (Apple Mobile Device Service) using `pymobiledevice3`. A trusted phone is listed as `online` with its name, model and iOS version; an untrusted or locked phone is listed as `untrusted`. Physical devices report `automation_ready: false`, a `readiness_detail` explaining the current state, and the list of `supported_actions`.
+
+To run actions on the real iPhone (iOS 17+):
+1. Turn on Developer Mode on the iPhone (Settings > Privacy & Security > Developer Mode). If the menu is hidden, run `.\backend\.venv\Scripts\python.exe -m pymobiledevice3 amfi reveal-developer-mode`.
+2. Mount the Developer Disk Image once per boot: `.\backend\.venv\Scripts\python.exe -m pymobiledevice3 mounter auto-mount`.
+3. In an **Administrator** PowerShell, keep the tunnel running: `.\backend\.venv\Scripts\python.exe -m pymobiledevice3 remote tunneld`.
+
+With the tunnel up, `get_screenshot`, `launch_app` and `terminate_app` run on the device (the UI shows **Partial**); the latest screenshot is served at `GET /api/v1/devices/<UDID>/screenshot`. Without the tunnel these actions return HTTP 503. `tap`, `swipe` and `input_text` return HTTP 501: they need XCUITest/WebDriverAgent on a Mac execution node.
 
 ## Important architecture boundary
 Windows can host the AIS Control Server. Full native iOS UI automation on physical iPhones generally requires macOS/Xcode with XCTest/XCUITest (for example, a Mac execution node). This project does not bypass iOS security, Activation Lock, passcodes, Face ID, or app permissions.

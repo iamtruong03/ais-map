@@ -106,10 +106,20 @@ export function DeviceSidebar({
                         </span>
                       </div>
                       <span
-                        className={`badge ${device.automation_ready ? 'badge-emerald' : 'badge-amber'}`}
-                        title={device.readiness_detail}
+                        className={`badge ${
+                          device.automation_ready
+                            ? 'badge-emerald'
+                            : (device.supported_actions?.length ?? 0) > 2
+                              ? 'badge-cyan'
+                              : 'badge-amber'
+                        }`}
+                        title={device.supported_actions?.join(', ') ?? device.readiness_detail}
                       >
-                        {device.automation_ready ? 'Ready' : 'Not ready'}
+                        {device.automation_ready
+                          ? 'Ready'
+                          : (device.supported_actions?.length ?? 0) > 2
+                            ? 'Partial'
+                            : 'Not ready'}
                       </span>
                     </div>
 

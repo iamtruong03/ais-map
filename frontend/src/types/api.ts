@@ -25,6 +25,7 @@ export interface DeviceInfo {
   device_type: 'simulator' | 'physical' | string
   automation_ready: boolean
   readiness_detail?: string
+  supported_actions?: ActionName[]
 }
 
 export interface DeviceListResponse {
@@ -41,6 +42,7 @@ export interface ActionExecutionResult {
   status: string
   execution_mode: string
   executed_at: string
+  result?: Record<string, unknown>
 }
 
 export interface TaskRecord {
@@ -77,6 +79,7 @@ export interface SimulatorScreenState {
   activeApp: string | null
   inputHistory: string[]
   lastScreenshotAt: string | null
+  screenshotUrl: string | null
   isWaiting: boolean
   waitLabel: string | null
   lastDeviceInfo: DeviceInfo | null

@@ -18,6 +18,7 @@ const DEFAULT_SCREEN_STATE: SimulatorScreenState = {
   activeApp: null,
   inputHistory: [],
   lastScreenshotAt: null,
+  screenshotUrl: null,
   isWaiting: false,
   waitLabel: null,
   lastDeviceInfo: null,
@@ -189,6 +190,13 @@ export function App() {
             parameters,
           )
           applyActionEffect(selectedDeviceId, action, parameters)
+          const shotUrl = data.result?.screenshot_url
+          if (typeof shotUrl === 'string') {
+            updateDeviceScreen(selectedDeviceId, (prev) => ({
+              ...prev,
+              screenshotUrl: `${shotUrl}?t=${Date.now()}`,
+            }))
+          }
           pushLog({
             id: `${Date.now()}-${Math.random()}`,
             source: 'direct',

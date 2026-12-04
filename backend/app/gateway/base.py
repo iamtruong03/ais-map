@@ -16,3 +16,7 @@ class DeviceGateway(ABC):
         self, device_id: str, action: str, parameters: dict[str, Any]
     ) -> dict[str, Any]:
         raise NotImplementedError
+
+
+class DeviceUnavailableError(RuntimeError):
+    """The device exists but a required service (e.g. the tunnel) is not reachable."""

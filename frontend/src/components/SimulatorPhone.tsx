@@ -552,6 +552,22 @@ export function SimulatorPhone({
           >
             Đã ghi nhận <span className="mono">get_screenshot</span> lúc{' '}
             {new Date(screenState.lastScreenshotAt).toLocaleTimeString()}
+            {screenState.screenshotUrl ? (
+              <a href={screenState.screenshotUrl} target="_blank" rel="noreferrer">
+                <img
+                  src={screenState.screenshotUrl}
+                  alt="Ảnh chụp màn hình iPhone thật"
+                  style={{
+                    display: 'block',
+                    margin: '8px auto 0',
+                    maxWidth: 220,
+                    width: '100%',
+                    borderRadius: 14,
+                    border: '1px solid var(--border, rgba(148,163,184,0.3))',
+                  }}
+                />
+              </a>
+            ) : null}
           </div>
         ) : null}
       </div>

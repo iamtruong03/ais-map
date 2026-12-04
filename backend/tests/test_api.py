@@ -51,7 +51,7 @@ def test_get_physical_device():
     assert response.json()["device_id"] == FAKE_IPHONE["device_id"]
 
 
-def test_physical_action_not_implemented():
+def test_tap_not_implemented():
     response = client.post(
         f"/api/v1/devices/{FAKE_IPHONE['device_id']}/actions",
         json={"action": "tap", "parameters": {"x": 10, "y": 20}},
@@ -66,4 +66,48 @@ def test_old_simulator_id_is_gone():
 
 def test_unknown_device():
     response = client.get("/api/v1/devices/DOES-NOT-EXIST")
+    assert response.status_code == 404
+
+
+def test_tap_not_supported_on_windows():
+    response = client.post(
+        f"/api/v1/devices/{FAKE_IPHONE['device_id']}/actions",
+        json={"action": "swipe", "parameters": {}},
+    )
+    assert response.status_code == 501
+
+
+def test_wait_runs_locally():
+    response = client.post(
+        f"/api/v1/devices/{FAKE_IPHONE['device_id']}/actions",
+        json={"action": "wait", "parameters": {"seconds": 0}},
+    )
+    assert response.status_code == 200
+    assert response.json()["execution_mode"] == "physical"
+
+
+def test_launch_without_tunnel_is_503(monkeypatch):
+    async def no_tunnel(device_id):
+        from app.gateway.base import DeviceUnavailableError
+
+        raise DeviceUnavailableError("No tunnel")
+
+    monkeypatch.setattr(physical_gateway, "_connect", no_tunnel)
+    response = client.post(
+        f"/api/v1/devices/{FAKE_IPHONE['device_id']}/actions",
+        json={"action": "launch_app", "parameters": {"bundle_id": "com.apple.mobilenotes"}},
+    )
+    assert response.status_code == 503
+
+
+def test_launch_requires_bundle_id():
+    response = client.post(
+        f"/api/v1/devices/{FAKE_IPHONE['device_id']}/actions",
+        json={"action": "launch_app", "parameters": {}},
+    )
+    assert response.status_code == 422
+
+
+def test_screenshot_missing_is_404():
+    response = client.get(f"/api/v1/devices/{FAKE_IPHONE['device_id']}/screenshot")
     assert response.status_code == 404
