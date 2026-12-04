@@ -1,16 +1,15 @@
 # AIS-MAP Core v0.1 architecture
 
 ## Runtime
-Windows 11 -> FastAPI -> API routers -> Device Gateway -> Simulator / Windows iOS adapter.
+Windows 11 -> FastAPI -> API routers -> Device Gateway -> Windows iOS adapter (usbmux).
 
 ## Key boundary
 The API layer does not know how a device is controlled. It selects a gateway using device ID.
-`SIM-*` is routed to the simulator; other IDs are routed to the physical Windows adapter.
+All device IDs (iPhone UDIDs) are routed to the physical Windows adapter.
 
 ## Current limitations
-- In-memory state only; restart clears tasks and action history.
-- Simulator is a logical test fixture, not Apple's iOS Simulator.
-- Physical Windows iPhone discovery is not implemented.
+- In-memory state only; restart clears task history.
+- Physical iPhone discovery covers USB connection and basic lockdown info only.
 - No native iOS UI automation is implemented.
 - No authentication; bind to 127.0.0.1 only.
 

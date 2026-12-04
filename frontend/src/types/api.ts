@@ -24,14 +24,13 @@ export interface DeviceInfo {
   status: string
   device_type: 'simulator' | 'physical' | string
   automation_ready: boolean
+  readiness_detail?: string
 }
 
 export interface DeviceListResponse {
   total: number
-  simulated_count: number
   physical_count: number
   devices: DeviceInfo[]
-  note?: string
 }
 
 export interface ActionExecutionResult {

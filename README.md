@@ -4,11 +4,11 @@ Windows-first foundation for AIS Mobile Automation Platform.
 
 ## Scope
 - FastAPI backend
-- Three logical iPhone simulators (not Apple's iOS Simulator)
+- Physical iPhone discovery over USB (usbmux, via pymobiledevice3)
 - Device Gateway abstraction
 - Device listing, details, action execution
 - Task creation/status/history
-- Physical iPhone Windows adapter placeholder (honestly reports unsupported UI automation)
+- UI automation on physical iPhones is not supported yet (actions return HTTP 501)
 - In-memory storage for the first PoC
 
 ## Requirements
@@ -81,28 +81,15 @@ List devices:
 Invoke-RestMethod http://127.0.0.1:8000/api/v1/devices
 ```
 
-Get one simulator:
+Get one connected iPhone (use the UDID from the device list):
 ```powershell
-Invoke-RestMethod http://127.0.0.1:8000/api/v1/devices/SIM-IP-001
-```
-
-Execute a simulated tap:
-```powershell
-$body = @{
-  action = "tap"
-  parameters = @{ x = 120; y = 300 }
-} | ConvertTo-Json -Depth 5
-
-Invoke-RestMethod -Method Post `
-  -Uri http://127.0.0.1:8000/api/v1/devices/SIM-IP-001/actions `
-  -ContentType "application/json" `
-  -Body $body
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/devices/<UDID>
 ```
 
 Create a task:
 ```powershell
 $body = @{
-  device_id = "SIM-IP-001"
+  device_id = "<UDID>"
   action = "get_device_info"
   parameters = @{}
 } | ConvertTo-Json -Depth 5
@@ -124,10 +111,10 @@ Invoke-RestMethod "http://127.0.0.1:8000/api/v1/tasks/$($result.task_id)"
 5. Repeat for each phone, then connect all three through the hub.
 6. Record each device model, iOS version and whether Windows detects it.
 
-The v0.1 `ios_windows` adapter intentionally returns no physical devices until a verified discovery implementation is added. USB detection does not prove pairing, service access, screenshot capability, or UI automation support.
+The `ios_windows` adapter discovers USB-connected iPhones through Apple's usbmux service (Apple Mobile Device Service) using `pymobiledevice3`. A trusted phone is listed as `online` with its name, model and iOS version; an untrusted or locked phone is listed as `untrusted`. Physical devices report `automation_ready: false` with a `readiness_detail` explaining why (for example, Developer Mode is off), and actions return HTTP 501. USB detection does not prove screenshot capability or UI automation support.
 
 ## Important architecture boundary
-Windows can host AIS Control Server and Simulator. Full native iOS UI automation on physical iPhones generally requires macOS/Xcode with XCTest/XCUITest (for example, a Mac execution node). This project does not bypass iOS security, Activation Lock, passcodes, Face ID, or app permissions.
+Windows can host the AIS Control Server. Full native iOS UI automation on physical iPhones generally requires macOS/Xcode with XCTest/XCUITest (for example, a Mac execution node). This project does not bypass iOS security, Activation Lock, passcodes, Face ID, or app permissions.
 
 ## Data persistence
-v0.1 uses in-memory data. Restarting the server clears tasks and simulator action history. Do not expose this development server to the public internet. Authentication, PostgreSQL persistence, Redis queueing and audit hardening are planned for later versions.
+v0.1 uses in-memory data. Restarting the server clears task history. Do not expose this development server to the public internet. Authentication, PostgreSQL persistence, Redis queueing and audit hardening are planned for later versions.

@@ -7,6 +7,10 @@ if (-not (Test-Path $Python)) {
     throw "Virtual environment missing. Run .\scripts\install.ps1 first."
 }
 
-Set-Location $Backend
-& $Python -m pytest -q
-if ($LASTEXITCODE -ne 0) { throw "Tests failed." }
+Push-Location $Backend
+try {
+    & $Python -m pytest -q
+    if ($LASTEXITCODE -ne 0) { throw "Tests failed." }
+} finally {
+    Pop-Location
+}

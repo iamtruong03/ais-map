@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import {
-  Cpu,
   Info,
   RefreshCw,
   Search,
@@ -12,10 +11,8 @@ import type { DeviceInfo } from '../types/api'
 interface DeviceSidebarProps {
   devices: DeviceInfo[]
   selectedDeviceId: string
-  simulatedCount: number
   physicalCount: number
   loading: boolean
-  note?: string
   onSelectDevice: (deviceId: string) => void
   onRefresh: () => void
   onInspectDevice: (deviceId: string) => void
@@ -25,10 +22,8 @@ interface DeviceSidebarProps {
 export function DeviceSidebar({
   devices,
   selectedDeviceId,
-  simulatedCount,
   physicalCount,
   loading,
-  note,
   onSelectDevice,
   onRefresh,
   onInspectDevice,
@@ -70,14 +65,13 @@ export function DeviceSidebar({
 
         <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <span className="badge badge-cyan">Simulator: {simulatedCount}</span>
             <span className="badge">Physical: {physicalCount}</span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {devices.length === 0 ? (
               <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', padding: '12px 4px' }}>
-                {loading ? 'Đang tải danh sách thiết bị...' : 'Không tìm thấy thiết bị nào từ backend.'}
+                {loading ? 'Đang tải danh sách thiết bị...' : 'Không tìm thấy iPhone. Cắm cáp USB, mở khóa máy và chọn "Tin cậy" máy tính này.'}
               </div>
             ) : (
               devices.map((device) => {
@@ -111,7 +105,10 @@ export function DeviceSidebar({
                           {device.device_id}
                         </span>
                       </div>
-                      <span className="badge badge-emerald">
+                      <span
+                        className={`badge ${device.automation_ready ? 'badge-emerald' : 'badge-amber'}`}
+                        title={device.readiness_detail}
+                      >
                         {device.automation_ready ? 'Ready' : 'Not ready'}
                       </span>
                     </div>
@@ -119,6 +116,12 @@ export function DeviceSidebar({
                     <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)' }}>
                       {device.name}
                     </div>
+
+                    {device.readiness_detail ? (
+                      <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                        {device.readiness_detail}
+                      </div>
+                    ) : null}
 
                     <div
                       style={{
@@ -151,22 +154,6 @@ export function DeviceSidebar({
             )}
           </div>
 
-          {note ? (
-            <div
-              style={{
-                fontSize: 11.5,
-                color: 'var(--text-secondary)',
-                background: 'rgba(56, 189, 248, 0.06)',
-                border: '1px solid rgba(56, 189, 248, 0.18)',
-                borderRadius: 9,
-                padding: '8px 10px',
-                lineHeight: 1.45,
-              }}
-            >
-              <Cpu size={12} style={{ verticalAlign: '-2px', marginRight: 6, color: '#38bdf8' }} />
-              {note}
-            </div>
-          ) : null}
         </div>
       </div>
 
@@ -180,9 +167,9 @@ export function DeviceSidebar({
         </div>
         <div className="panel-body" style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
           <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-            Adapter <span className="mono">ios_windows</span> trên Windows ở bản v0.1 chưa tự động
-            khám phá thiết bị vật lý (trả về <span className="mono">HTTP 501</span>). Bạn có thể thử
-            probe một mã thiết bị bất kỳ để kiểm tra gateway routing:
+            Adapter <span className="mono">ios_windows</span> phát hiện iPhone qua USB (usbmux) và đọc
+            thông tin cơ bản. Thao tác UI trên máy thật chưa được hỗ trợ (trả về{' '}
+            <span className="mono">HTTP 501</span>). Probe một UDID để kiểm tra:
           </div>
           <form onSubmit={handleProbe} style={{ display: 'flex', gap: 6 }}>
             <input

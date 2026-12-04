@@ -41,9 +41,7 @@ export function App() {
   const [healthError, setHealthError] = useState<string | null>(null)
 
   const [devices, setDevices] = useState<DeviceInfo[]>([])
-  const [simulatedCount, setSimulatedCount] = useState(0)
   const [physicalCount, setPhysicalCount] = useState(0)
-  const [devicesNote, setDevicesNote] = useState<string | undefined>()
   const [devicesLoading, setDevicesLoading] = useState(true)
 
   const [selectedDeviceId, setSelectedDeviceId] = useState('')
@@ -97,9 +95,7 @@ export function App() {
     try {
       const { data } = await apiClient.listDevices()
       setDevices(data.devices)
-      setSimulatedCount(data.simulated_count)
       setPhysicalCount(data.physical_count)
-      setDevicesNote(data.note)
       setSelectedDeviceId((current) => {
         if (current && data.devices.some((d) => d.device_id === current)) {
           return current
@@ -316,7 +312,7 @@ export function App() {
               <span className="badge badge-cyan">v0.1.0</span>
             </div>
             <div className="brand-subtitle">
-              Windows-first Mobile Automation Workbench • Logical iOS Simulators
+              Windows-first Mobile Automation Workbench • Physical iPhone over USB
             </div>
           </div>
         </div>
@@ -386,10 +382,8 @@ export function App() {
         <DeviceSidebar
           devices={devices}
           selectedDeviceId={selectedDeviceId}
-          simulatedCount={simulatedCount}
           physicalCount={physicalCount}
           loading={devicesLoading}
-          note={devicesNote}
           onSelectDevice={setSelectedDeviceId}
           onRefresh={fetchDevices}
           onInspectDevice={handleInspectDevice}

@@ -1,21 +1,18 @@
 from fastapi import APIRouter, HTTPException
 
 from app.models.schemas import ActionRequest
-from app.services.registry import simulator_gateway, physical_gateway, gateway_for
+from app.services.registry import physical_gateway, gateway_for
 
 router = APIRouter(prefix="/devices", tags=["Devices"])
 
 
 @router.get("")
 async def list_devices():
-    simulated = await simulator_gateway.list_devices()
     physical = await physical_gateway.list_devices()
     return {
-        "total": len(simulated) + len(physical),
-        "simulated_count": len(simulated),
+        "total": len(physical),
         "physical_count": len(physical),
-        "devices": simulated + physical,
-        "note": "Simulator devices are logical test fixtures, not Apple's iOS Simulator.",
+        "devices": physical,
     }
 
 
